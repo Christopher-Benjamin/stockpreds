@@ -6,3 +6,38 @@
 
 # Ignore Jupyter/VS Code workspace settings
 .jupyter/
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+.venv.bak/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.pyd
+build/
+dist/
+*.egg-info
+pip-wheel-metadata/
+
+# Tool caches & coverage
+.pytest_cache/
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+.cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Env secrets
+.env
+.env.*
+.python-version
+
+# Cached market data (re-download with scripts/compare_models.py --refresh)
+data/
