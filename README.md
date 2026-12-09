@@ -59,5 +59,69 @@ The project uses a **rolling (walk-forward) backtest**:
 
 This prevents data leakage and simulates real-world deployment.
 
+---
 
+## Results
 
+Walk-forward backtest, 2014 to December 2026. The decision threshold was chosen on 2002–2013 only, so these results come from data the model and threshold never saw.
+
+| | Model | Always guess "up" |
+|---|---|---|
+| Precision of "up" calls | 58.4% (493 calls) | 54.1% |
+
+| Strategy (hold SPY when the model says "up", otherwise T-bills) | Strategy | Buy and hold |
+|---|---|---|
+| Annual return | 6.4% | 13.1% |
+| Sharpe ratio | 0.51 | 0.69 |
+| Sharpe ratio, no trading costs | 0.78 | 0.69 |
+| Worst drawdown | −12.1% | −33.7% |
+
+The model has a small edge: its "up" calls beat the base rate, and before costs the strategy has a better risk-adjusted return than buy-and-hold. About 49 trades a year at 0.05% each cancel that edge, so the strategy does not beat buy-and-hold after realistic costs. The original notebook model, which used raw price levels, had no skill at all (AUC 0.500).
+
+Full details: [model comparison](reports/model_comparison.md) · [strategy backtest](reports/strategy_backtest.md)
+
+---
+
+## Project structure
+
+| Path | Purpose |
+|---|---|
+| `sp500.ipynb` | Original exploration notebook |
+| `src/data.py` | Downloads and caches S&P 500, VIX, Treasury yields and SPY from Yahoo Finance |
+| `src/features.py` | Builds features (returns, volatility, trend, VIX, rates); no feature uses future data |
+| `src/backtest.py` | Walk-forward backtest and evaluation against the base rate |
+| `src/strategy.py` | Trading simulation vs buy-and-hold, with dividends, T-bill interest and costs |
+| `src/model.py` | Production model: train, save, load and predict |
+| `scripts/compare_models.py` | Compares models and feature sets → `reports/model_comparison.md` |
+| `scripts/train_model.py` | Backtests, trains and saves the production model → `backend/model.pkl` |
+| `backend/main.py` | FastAPI server |
+| `tests/` | Leakage, strategy and API tests |
+
+---
+
+## Running it
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pytest              # run the tests
+.venv/bin/python scripts/train_model.py --refresh   # download data, backtest, save the model
+.venv/bin/uvicorn backend.main:app --reload         # start the API at http://localhost:8000
+```
+
+### API
+
+Interactive documentation is at `http://localhost:8000/docs`.
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/prediction` | Probability that the next close is higher, and the signal (`long` or `cash`), from the latest completed trading day |
+| `GET /api/model` | Threshold, training date and feature importances |
+| `GET /api/backtest?freq=W` | Backtest metrics and equity curves (`D`, `W` or `M` spacing) |
+| `GET /api/health` | Status and the model's training date |
+
+The server downloads market data itself (at most once an hour) and builds features with the same code used in training, so callers never send features.
+
+---
+
+*Educational project. Not financial advice.*
