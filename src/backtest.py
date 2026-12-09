@@ -15,6 +15,9 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
 
+BACKTEST_START = "2002-01-01"  # first out-of-sample day (about the notebook's start=3000)
+SPLIT = "2014-01-01"           # thresholds are chosen before this and judged after it
+
 
 def walk_forward(
     data: pd.DataFrame,

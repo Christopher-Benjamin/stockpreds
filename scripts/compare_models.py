@@ -23,12 +23,11 @@ from sklearn.preprocessing import StandardScaler
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src.backtest import honest_report, summarize, walk_forward  # noqa: E402
+from src.backtest import (BACKTEST_START, SPLIT, honest_report,  # noqa: E402
+                          summarize, walk_forward)
 from src.data import load_raw  # noqa: E402
 from src.features import build_features, build_legacy_features  # noqa: E402
-
-BACKTEST_START = "2002-01-01"  # about where the notebook's start=3000 lands
-SPLIT = "2014-01-01"           # thresholds chosen before this, reported after
+from src.model import make_model as random_forest  # noqa: E402
 
 
 def original_rf():
@@ -39,11 +38,6 @@ def original_rf():
 
 def logistic():
     return make_pipeline(StandardScaler(), LogisticRegression(C=0.1, max_iter=1000))
-
-
-def random_forest():
-    return RandomForestClassifier(n_estimators=300, min_samples_leaf=50,
-                                  max_features="sqrt", random_state=1, n_jobs=-1)
 
 
 def gradient_boosting():
