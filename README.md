@@ -8,56 +8,69 @@ Computer Science B.S. student @ University of California, Irvine
 
 ---
 
-A machine learning project that forecasts **next-day S&P 500 movement** (up or down) using historical market data and volatility indicators.  
-The model combines **technical**, **trend**, and **sentiment (VIX/Fear Index)** features to evaluate directional probabilities with walk-forward backtesting.
+A full-stack machine learning project that estimates whether the **S&P 500 will close higher tomorrow**, tests that honestly against simply holding the index, and serves the daily signal through a FastAPI backend and a React dashboard.
+
+![Dashboard showing the next-day signal, a probability gauge, backtest results and a growth-of-$1 chart](docs/dashboard.png)
 
 ---
 
 ## Overview
 
-This notebook builds and evaluates predictive models for the S&P 500 index (^GSPC) using a data-driven, time-aware pipeline:
-
-- **Data Source:** Yahoo Finance (via `yfinance`)
-- **Features:**  
-  - OHLCV data (Open, High, Low, Close, Volume)  
-  - VIX-based “Fear Index” metrics (z-score, high-vol indicator, short/long-term spread)  
-  - Rolling ratios and trend counts over multiple horizons  
-- **Target:** Binary variable — 1 if the next day’s close > today’s, else 0
+- **Data:** daily data from Yahoo Finance (via `yfinance`) since 1985: S&P 500 (`^GSPC`) prices, the VIX volatility index, 10-year and 3-month Treasury yields, and SPY with dividends (used to measure trading returns).
+- **Target:** 1 if the next day's close is higher than today's, otherwise 0.
+- **Model:** a random forest that outputs the probability of an up day.
+- **Strategy:** hold the S&P 500 (SPY) for the next day when that probability is at least 57%; otherwise hold Treasury bills.
+- **Stack:** Python (pandas, scikit-learn), FastAPI, React + TypeScript.
 
 ---
 
 ## Features & Engineering
 
-| Category | Description |
-|-----------|-------------|
-| **Price Ratios** | Close price divided by its rolling mean across 2, 5, 60, 250, and 1000 days |
-| **Trend Counts** | Number of recent up-days in the same windows |
-| **Fear Index** | Derived from VIX: z-score deviation, short-term vs long-term difference, and “high-vol” flag |
-| **Base Inputs** | Close, Volume, Open, High, Low |
+The model uses 35 features, built in `src/features.py`:
+
+| Category | Features |
+|---|---|
+| **Returns & daily bar** | 1-, 5- and 20-day returns; the day's high–low range; the opening gap; where the close sits within the day's range |
+| **Volume** | Volume relative to its 20-day average |
+| **Volatility** | 10-, 20- and 60-day realized volatility; short- vs long-term volatility |
+| **Trend & mean reversion** | Close vs its 2-, 5-, 60-, 250- and 1000-day averages; share of up days over the same windows; 14-day RSI; distance from the 1-year high |
+| **VIX (fear)** | Level; 1- and 5-day change; z-score vs its 1-year average; short- vs long-term level; its own volatility; VIX minus realized volatility |
+| **Interest rates** | 5- and 20-day change in the 10-year yield; 10-year minus 3-month yield |
+| **Calendar** | Day of week, month |
+
+Two rules shape the features:
+
+- **No raw price or volume levels.** The S&P 500 rose from about 200 to about 7,000 over the data, and a tree model cannot handle levels it never saw in training. Every feature is a return, ratio, z-score or spread instead. The original notebook model used raw prices and had no predictive skill (AUC 0.500).
+- **No future data.** Each feature for day *t* uses only data known at that day's close. `tests/test_features.py` checks this by confirming that removing later data never changes an earlier day's features.
 
 ---
 
 ## Modeling Pipeline
 
-- **Algorithms:**  
-  - Random Forest Classifier (tuned via GridSearchCV)  
-  - Logistic Regression baseline  
-- **Evaluation:**  
-  - Walk-forward cross-validation using `TimeSeriesSplit`  
-  - Precision, recall, and F1 metrics across probability thresholds  
-- **Key Metric:**  
-  - *Precision on out-of-sample predictions* — headline measure of model success  
+- **Models compared** (`scripts/compare_models.py`): logistic regression, random forest and gradient boosting, each on next-day and 5-day targets, plus the original notebook model as a reference. Hyperparameters were fixed in advance, not tuned on the test period.
+- **Chosen model:** a random forest (300 trees, at least 50 samples per leaf) on the next-day target, which had the largest out-of-sample edge.
+- **Metrics:**
+  - AUC, which doesn't depend on a threshold.
+  - Precision of "up" calls compared with the **base rate** (how often the market actually rose, i.e. the score of always guessing "up").
+  - The number of calls, and a z-score for the edge, so a lucky handful of calls can't pass as a result.
+- **Threshold:** chosen on 2002–2013 (the best precision while still calling at least 10% of days), then applied unchanged from 2014 on.
+- **Production model:** retrained on all data and saved to `backend/model.pkl` together with its feature list, threshold, training date and backtest metrics (`scripts/train_model.py`).
 
 ---
 
 ## Backtesting Framework
 
-The project uses a **rolling (walk-forward) backtest**:
-1. Train on all available data up to a point (`start` index).  
-2. Test on the following `step`-sized window (e.g., 250 days).  
-3. Expand training window and repeat.  
+**Walk-forward prediction** (`src/backtest.py`):
 
-This prevents data leakage and simulates real-world deployment.
+1. Starting in 2002, train on all earlier data.
+2. Predict the next 250 trading days.
+3. Add those days to the training data, retrain, and repeat up to today.
+
+For multi-day targets, training rows whose outcome overlaps the test period are dropped, so no future prices leak in.
+
+**Trading simulation** (`src/strategy.py`): each day's signal, known at the close, decides whether to hold SPY or Treasury bills until the next close. Returns include dividends and T-bill interest, and each switch costs 0.05%. The strategy is compared with buy-and-hold over the same days.
+
+The original exploration is kept in `sp500.ipynb`.
 
 ---
 
