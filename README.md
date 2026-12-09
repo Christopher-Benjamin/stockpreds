@@ -95,6 +95,7 @@ Full details: [model comparison](reports/model_comparison.md) · [strategy backt
 | `scripts/compare_models.py` | Compares models and feature sets → `reports/model_comparison.md` |
 | `scripts/train_model.py` | Backtests, trains and saves the production model → `backend/model.pkl` |
 | `backend/main.py` | FastAPI server |
+| `frontend/` | React + TypeScript dashboard (Vite) |
 | `tests/` | Leakage, strategy and API tests |
 
 ---
@@ -108,6 +109,18 @@ python3 -m venv .venv
 .venv/bin/python scripts/train_model.py --refresh   # download data, backtest, save the model
 .venv/bin/uvicorn backend.main:app --reload         # start the API at http://localhost:8000
 ```
+
+### Dashboard
+
+With the API running, in a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev        # open http://localhost:5173
+```
+
+The dashboard shows the latest prediction, the backtest's growth of $1 against buy-and-hold, the strategy statistics and the model's most important features. In development, Vite forwards `/api` requests to the API on port 8000. For a deployed build, set `VITE_API_URL` to the API's address before `npm run build`, and add the site's address to the API's `ALLOWED_ORIGINS`.
 
 ### API
 

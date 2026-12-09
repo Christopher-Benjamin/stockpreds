@@ -1,0 +1,181 @@
+/* Color tokens: light by default, dark when the OS asks for it. */
+:root {
+  color-scheme: light;
+  --page: #f3f4f6;
+  --surface: #ffffff;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.08);
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.06);
+  --series-1: #257de0; /* strategy, model probability, feature bars */
+  --series-2: #f47230; /* buy and hold */
+  --gauge-track: #cce3fd;
+  --hero-tint: #eaf3fe;
+  --warning: #fbb315;
+  --hover-wash: rgba(11, 11, 11, 0.04);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface: #191919;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255, 255, 255, 0.08);
+    --shadow: none;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --gauge-track: #0e3d7e;
+    --hero-tint: #10233b;
+    --hover-wash: rgba(255, 255, 255, 0.05);
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page { max-width: 1000px; margin: 0 auto; padding: 28px 20px 56px; }
+.muted { color: var(--text-secondary); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Header ---------- */
+.top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+.top h1 { font-size: 17px; font-weight: 600; margin: 0; }
+.tag { font-size: 13px; color: var(--text-secondary); }
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 24px;
+  min-width: 0;
+}
+.card h3 { font-size: 16px; font-weight: 600; margin: 0; }
+.card-note { color: var(--text-secondary); font-size: 13px; margin: 2px 0 16px; }
+.card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+
+/* ---------- Hero: the prediction ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+  padding: 40px 44px;
+  background: linear-gradient(135deg, var(--surface) 45%, var(--hero-tint));
+}
+.eyebrow { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); }
+.hero-headline { font-size: 48px; line-height: 1.05; font-weight: 700; letter-spacing: -0.02em; margin: 10px 0 14px; }
+.hero-lede { font-size: 17px; margin: 0 0 24px; max-width: 34em; }
+.hero-facts { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 0; }
+.hero-facts dt { font-size: 12px; color: var(--text-secondary); }
+.hero-facts dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.gauge { width: 100%; max-width: 340px; justify-self: center; overflow: visible; }
+.gauge-track, .gauge-fill { fill: none; stroke-linecap: round; }
+.gauge-track { stroke: var(--gauge-track); }
+.gauge-fill { stroke: var(--series-1); }
+.gauge-tick { stroke: var(--text-primary); stroke-width: 3; stroke-linecap: round; }
+.gauge-tick-label { fill: var(--text-secondary); font-size: 13px; }
+.gauge-value { fill: var(--text-primary); font-size: 52px; font-weight: 700; letter-spacing: -0.02em; }
+.gauge-caption { fill: var(--text-secondary); font-size: 14px; }
+.gauge-scale { fill: var(--text-secondary); font-size: 12px; }
+
+.notice { display: flex; gap: 8px; align-items: flex-start; margin-top: 20px; padding: 10px 12px; border-radius: 10px; background: var(--hover-wash); font-size: 14px; }
+.notice-icon { flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--warning); color: #0b0b0b; font-weight: 700; font-size: 12px; display: grid; place-items: center; }
+
+/* ---------- Results ---------- */
+.section { margin-top: 44px; }
+.section h2 { font-size: 22px; font-weight: 650; margin: 0; letter-spacing: -0.01em; }
+.section-note { color: var(--text-secondary); margin: 4px 0 16px; }
+
+.key-numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.key-label { color: var(--text-secondary); font-size: 14px; }
+.key-value { font-size: 34px; font-weight: 650; letter-spacing: -0.01em; margin: 4px 0 2px; }
+.key-compare { color: var(--text-secondary); font-size: 13px; }
+
+.bottom-line { margin: 16px 0 0; padding: 16px 20px; border-radius: 12px; background: var(--hover-wash); }
+
+/* ---------- Line chart ---------- */
+.legend { display: flex; gap: 16px; flex-wrap: wrap; color: var(--text-secondary); font-size: 13px; margin-bottom: 12px; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.line-key { width: 16px; height: 2px; border-radius: 1px; }
+.chart { position: relative; }
+.chart svg { display: block; overflow: visible; }
+.chart text { fill: var(--text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+.chart .end-label { fill: var(--text-primary); }
+.chart .overlay { cursor: crosshair; outline: none; }
+.chart .overlay:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.tooltip {
+  position: absolute; pointer-events: none; z-index: 1;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 8px 10px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  font-size: 12px; white-space: nowrap;
+}
+.tooltip .date { color: var(--text-secondary); margin-bottom: 4px; }
+.tooltip .row { display: flex; align-items: center; gap: 8px; }
+.tooltip strong { font-size: 13px; font-variant-numeric: tabular-nums; min-width: 48px; }
+
+/* ---------- More details ---------- */
+.more { margin-top: 32px; }
+.more > summary {
+  cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 8px;
+  color: var(--text-secondary); font-weight: 500; padding: 8px 0;
+}
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary::before { content: "▸"; transition: transform 0.15s; }
+.more[open] > summary::before { transform: rotate(90deg); }
+.more > summary:hover { color: var(--text-primary); }
+.more > .card, .more-grid { margin-top: 16px; }
+.more-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.prose ul { margin: 12px 0 0; padding-left: 20px; }
+.prose li { margin-bottom: 8px; }
+
+/* Feature bars */
+.bars { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 12px; align-items: center; }
+.bar-label { text-align: right; font-size: 14px; }
+.bar-track { display: flex; align-items: center; gap: 6px; height: 24px; border-radius: 4px; }
+.bar-track:hover, .bar-track:focus-visible { background: var(--hover-wash); outline: none; }
+.bar { height: 16px; background: var(--series-1); border-radius: 0 4px 4px 0; }
+.bar-value { color: var(--text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; }
+th, td { text-align: right; padding: 8px 6px; border-bottom: 1px solid var(--grid); }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--text-secondary); font-weight: 500; }
+
+footer { margin-top: 40px; color: var(--text-secondary); font-size: 13px; }
+
+.status { margin-top: 24px; }
+.status p { margin: 0 0 6px; }
+.status code { background: var(--hover-wash); padding: 2px 6px; border-radius: 4px; }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; padding: 28px 24px; gap: 8px; }
+  .hero-headline { font-size: 38px; }
+  .gauge { max-width: 300px; margin-top: 12px; }
+  .key-numbers, .more-grid { grid-template-columns: 1fr; }
+  .key-value { font-size: 30px; }
+}
+@media (max-width: 480px) {
+  .card { padding: 20px; }
+  .bars { grid-template-columns: 1fr; gap: 0; }
+  .bar-label { text-align: left; margin-top: 6px; }
+}
